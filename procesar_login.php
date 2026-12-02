@@ -29,10 +29,10 @@
 
    try {
        // 3. Consulta preparada sobre la tabla usuarios de bd_practica
-       $sql = 'SELECT id_usuario, nombre, email, password_hash, rol
-               FROM usuarios
-               WHERE email = :email AND activo = 1
-               LIMIT 1';
+       $sql = 'SELECT id_usuario, nombre_completo, email, password_hash, rol
+            FROM usuarios
+            WHERE email = :email AND activo = 1
+            LIMIT 1';
        $stmt = $pdo->prepare($sql);
        $stmt->execute([':email' => $email]);
        $usuario = $stmt->fetch();
