@@ -42,7 +42,7 @@
            session_regenerate_id(true); // Mitiga Session Fixation
 
            $_SESSION['usuario_id']     = $usuario['id_usuario'];
-           $_SESSION['usuario_nombre'] = $usuario['nombre'];
+           $_SESSION['usuario_nombre'] = $usuario['nombre_completo'];
            $_SESSION['usuario_email']  = $usuario['email'];
            $_SESSION['usuario_rol']    = $usuario['rol'];
 

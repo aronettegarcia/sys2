@@ -1,0 +1,13 @@
+# pyme-core-standards
+- Stack: PHP 8, PDO, MySQL (bd_practica), Bootstrap 5.3. Sin frameworks ni Composer.
+- No leer ni modificar config/conexion.php. Al incluirlo con require_once ya existe $pdo.
+- Todo acceso a datos usa sentencias preparadas PDO con marcadores nombrados.
+- Todo formulario POST incluye csrf_token (generarTokenCSRF) y se valida con validarTokenCSRF antes de procesar.
+- Toda salida dinámica se escapa con htmlspecialchars($v, ENT_QUOTES, 'UTF-8').
+- Las páginas protegidas inician con requerir_autenticacion() o requerir_rol([...]).
+- Los permisos se validan en el servidor; ocultar un botón no es un control de acceso.
+- Nunca borrado físico: se usa activo = 0.
+- Tras un POST exitoso se aplica PRG (redirección + exit).
+- Nombres de variables, mensajes y comentarios en español, siguiendo el estilo existente.
+- Antes de crear o alterar tablas: mostrar el SQL y esperar aprobación. Nunca ejecutar DDL sin aprobación.
+- No instalar dependencias ni tocar archivos fuera del alcance de la tarea.
