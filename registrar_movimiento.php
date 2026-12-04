@@ -13,7 +13,15 @@ validarTokenCSRF($_POST['csrf_token'] ?? null);
 $id_producto     = filter_input(INPUT_POST, 'id_producto', FILTER_VALIDATE_INT);
 $tipo_movimiento = trim($_POST['tipo_movimiento'] ?? '');
 $cantidad        = filter_input(INPUT_POST, 'cantidad', FILTER_VALIDATE_INT);
-$id_contacto     = filter_input(INPUT_POST, 'id_contacto', FILTER_VALIDATE_INT) ?: null;
+$id_contacto_raw = trim($_POST['id_contacto'] ?? '');
+$id_contacto     = null;
+if ($id_contacto_raw !== '') {
+    $id_contacto = filter_var($id_contacto_raw, FILTER_VALIDATE_INT);
+    if (!$id_contacto || $id_contacto <= 0) {
+        header('Location: inventario.php?error=' . urlencode('El contacto seleccionado no existe o no está disponible.'));
+        exit;
+    }
+}
 $motivo          = trim($_POST['motivo'] ?? '');
 $id_usuario      = (int)$_SESSION['usuario_id'];
 
@@ -31,6 +39,19 @@ try {
 
     if (!$producto) {
         throw new Exception('El producto seleccionado no existe o está inactivo.');
+    }
+
+    if ($id_contacto !== null) {
+        $sql_contacto = 'SELECT id_contacto FROM contactos WHERE id_contacto = :id AND activo = 1';
+        if (!es_admin()) {
+            $sql_contacto .= " AND tipo = 'CLIENTE'";
+        }
+        $sql_contacto .= ' LIMIT 1';
+        $stmt_contacto = $pdo->prepare($sql_contacto);
+        $stmt_contacto->execute([':id' => $id_contacto]);
+        if (!$stmt_contacto->fetch()) {
+            throw new Exception('El contacto seleccionado no existe o no está disponible.');
+        }
     }
     
         $stock_anterior = (int)$producto['stock_actual'];

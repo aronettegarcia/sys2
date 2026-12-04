@@ -14,8 +14,13 @@ $productos_alerta = $pdo->query($sql_alertas)->fetchAll();
 // 2. Catálogo activo para el selector del formulario
 $productos = $pdo->query('SELECT id_producto, codigo, nombre, stock_actual FROM productos WHERE activo = 1 ORDER BY nombre ASC')->fetchAll();
 
-// 3. Contactos (Proveedores/Clientes) para asociar al movimiento
-$contactos = $pdo->query('SELECT id_contacto, tipo, nombre_razon FROM contactos ORDER BY nombre_razon ASC')->fetchAll();
+// 3. Contactos activos (según rol) para asociar al movimiento
+$sql_contactos = 'SELECT id_contacto, tipo, nombre_razon FROM contactos WHERE activo = 1';
+if (!es_admin()) {
+    $sql_contactos .= " AND tipo = 'CLIENTE'";
+}
+$sql_contactos .= ' ORDER BY nombre_razon ASC';
+$contactos = $pdo->query($sql_contactos)->fetchAll();
 
 // 4. AQUÍ VA LA CONSULTA DE LA BITÁCORA KARDEX (Últimos 20 movimientos)
 $sql_kardex = 'SELECT m.*, p.codigo, p.nombre AS producto, u.nombre_completo AS usuario, c.nombre_razon AS contacto
